@@ -1,305 +1,690 @@
+
 <!doctype html>
 <html lang="ja">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport"
-    content="width=device-width,initial-scale=1">
-  <title>MY STEP! ♡ Dress Up</title>
-
-  <style>
-    :root {
-      --ink: #735d7a;
-      --pink: #f2a8cd;
-      --lav: #cbb8f0;
-      --line: #f4e8f5;
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      background: linear-gradient(
-        140deg,
-        #fff5fa,
-        #f3edff,
-        #eafaff
-      );
-      font-family: "Yu Gothic", sans-serif;
-      color: var(--ink);
-    }
-
-    .app {
-      max-width: 1080px;
-      margin: auto;
-      padding: 18px;
-    }
-
-    .stage {
-      height: 660px;
-      position: relative;
-      overflow: hidden;
-      border: 5px solid white;
-      border-radius: 28px;
-      background: linear-gradient(
-        145deg,
-        #f6c9e8,
-        #d7c9fa,
-        #c6eafa
-      );
-    }
-
-    .doll-wrap {
-      position: absolute;
-      bottom: 38px;
-      left: 50%;
-      transform: translateX(-50%);
-      height: 83%;
-      width: 83%;
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-    }
-
-    .doll {
-      height: 100%;
-      max-width: 100%;
-      object-fit: contain;
-    }
-
-    /* アクセサリーを頭の中央に配置 */
-    .accessory {
-      position: absolute;
-      top: 1%;
-      left: 50%;
-      transform: translateX(-50%);
-      font-size: 42px;
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns:
-        repeat(3, minmax(0, 1fr));
-      gap: 8px;
-    }
-
-    .item {
-      border: 2px solid var(--line);
-      border-radius: 15px;
-      padding: 7px;
-      background: white;
-      text-align: center;
-    }
-
-    .item.selected {
-      border-color: #dfa4d6;
-      background: #fff6fc;
-    }
-
-    .btn {
-      background: #9dcae7;
-      color: white;
-      border-radius: 11px;
-      padding: 10px;
-      font-weight: bold;
-    }
-
-    nav {
-      display: flex;
-      gap: 6px;
-      margin-bottom: 13px;
-    }
-
-    nav button {
-      flex: 1;
-      border-radius: 12px;
-      padding: 9px;
-      background: #f1e5fb;
-      color: #8f61a5;
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MY STEP! ♡ Dress Up</title>
+<style>
+:root {
+  --ink:#735d7a;
+  --pink:#f2a8cd;
+  --lav:#cbb8f0;
+  --line:#f4e8f5;
+  --blue:#9dcae7;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:linear-gradient(140deg,#fff5fa,#f3edff,#eafaff);
+  font-family:"Yu Gothic",Meiryo,sans-serif;
+  color:var(--ink);
+}
+.app{max-width:1050px;margin:auto;padding:16px}
+header{text-align:center;padding:8px 0 14px}
+h1{margin:0;font-size:clamp(27px,5vw,40px)}
+header p{margin:3px 0;color:#a58ab2;font-size:12px;letter-spacing:2px}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:14px}
+button{
+  border:0;cursor:pointer;font:inherit;font-weight:700;
+  border-radius:12px;padding:10px 12px;
+  color:#805f8c;background:#f1e5fb
+}
+button:focus-visible,input:focus-visible{
+  outline:3px solid #8abfe0;outline-offset:2px
+}
+nav button.active{background:#d9c7f2;color:#654776}
+.panel{
+  background:#ffffffd9;border:2px solid white;
+  border-radius:20px;padding:15px;margin-bottom:14px;
+  box-shadow:0 5px 18px #a58ab21a
+}
+h2{font-size:18px;margin:0 0 11px}
+h3{font-size:15px;margin:15px 0 8px}
+.stage{
+  height:min(62vh,570px);min-height:330px;
+  position:relative;overflow:hidden;border:5px solid white;
+  border-radius:25px;
+  background:linear-gradient(145deg,#f6c9e8,#d7c9fa,#c6eafa);
+  display:flex;align-items:center;justify-content:center
+}
+.stage:before,.stage:after{
+  content:"✦";position:absolute;color:#fff9;
+  font-size:32px;top:18px;left:22px
+}
+.stage:after{content:"♡";left:auto;right:24px;top:42px;font-size:38px}
+.layer{
+  position:absolute;inset:0;width:100%;height:100%;
+  object-fit:contain;pointer-events:none
+}
+#baseImage{z-index:1}
+#outfitImage{z-index:2}
+#accessoryImage{z-index:3}
+.placeholder{
+  z-index:1;text-align:center;padding:20px;
+  color:#fff;font-weight:bold;text-shadow:0 2px 8px #987aa0
+}
+.placeholder .emoji{font-size:90px;display:block;margin-bottom:10px}
+.dollName{
+  position:absolute;z-index:4;bottom:12px;left:50%;
+  transform:translateX(-50%);background:#ffffffd9;
+  padding:7px 17px;border-radius:99px;font-weight:bold;
+  white-space:nowrap
+}
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(130px,1fr));
+  gap:9px
+}
+.item{
+  border:2px solid var(--line);border-radius:14px;
+  padding:8px;background:white;text-align:center;min-width:0
+}
+.item.selected{border-color:#dfa4d6;background:#fff6fc}
+.thumb{
+  height:105px;background:#faf5fc;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  overflow:hidden;margin-bottom:7px
+}
+.thumb img{width:100%;height:100%;object-fit:contain}
+.item .itemname{font-size:13px;overflow-wrap:anywhere;margin-bottom:7px}
+.item button{padding:7px 9px;font-size:12px}
+.item .delete{background:#fbe8ed;color:#a65b75;margin-top:5px}
+.primary{background:#9dcae7;color:white}
+.pink{background:#f4c3dc;color:#80536d}
+.danger{background:#fbe8ed;color:#a65b75}
+input[type=text]{
+  width:100%;border:2px solid var(--line);
+  border-radius:11px;padding:10px;color:var(--ink);
+  font:inherit;background:white
+}
+input[type=file]{display:block;width:100%;font-size:13px;margin:7px 0}
+.uploadbox{
+  background:#fff8fc;border:1px dashed #dcb8d9;
+  border-radius:14px;padding:11px;margin:8px 0
+}
+.small{font-size:12px;color:#9b86a3;line-height:1.6}
+.note{background:#f5f0ff;border-radius:12px;padding:10px;font-size:12px;line-height:1.65}
+.status{min-height:22px;font-size:12px;color:#6e9c82;margin-top:7px}
+.hidden{display:none!important}
+footer{text-align:center;font-size:11px;color:#a58ab2;padding:8px}
+@media(max-width:560px){
+  .app{padding:10px}
+  .panel{padding:11px}
+  .stage{min-height:300px;height:52vh}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+</style>
 </head>
-
 <body>
 <div class="app">
 
-  <header>
-    <h1>MY STEP! ♡</h1>
-    <p>DRESS UP YOUR EVERYDAY</p>
-  </header>
+<header>
+<h1>MY STEP! ♡</h1>
+<p>DRESS UP YOUR EVERYDAY</p>
+</header>
 
-  <nav>
-    <button data-view="home">🏠 ホーム</button>
-    <button data-view="dress">🎀 着せ替え</button>
-    <button data-view="shop">🛍️ ショップ</button>
-    <button data-view="friends">💌 フレンド</button>
-  </nav>
+<nav>
+<button class="active" data-view="home">🏠 ホーム</button>
+<button data-view="dress">🎀 着せ替え・登録</button>
+<button data-view="share">💌 保存・共有</button>
+</nav>
 
-  <main>
-    <div class="stage">
-      <div class="doll-wrap">
-        <img id="doll" class="doll">
-        <span id="accOnDoll"
-          class="accessory"></span>
-      </div>
-      <div id="dollName">マイキャラ ♡</div>
-    </div>
+<section id="homeView">
+<div class="stage">
+<div class="placeholder" id="placeholder">
+<span class="emoji">🎀</span>
+キャラクターを登録してね！<br>
+<small>「着せ替え・登録」から画像を追加できます</small>
+</div>
+<img id="baseImage" class="layer hidden" alt="キャラクター">
+<img id="outfitImage" class="layer hidden" alt="衣装">
+<img id="accessoryImage" class="layer hidden" alt="アクセサリー">
+<div class="dollName" id="dollName">マイキャラ ♡</div>
+</div>
 
-    <section id="dress">
-      <h2>🎀 お洋服を着せ替え</h2>
-      <div id="wardrobe" class="grid"></div>
+<div class="panel" style="margin-top:12px">
+<h2>♡ マイキャラクター</h2>
+<label class="small" for="characterName">キャラクターの名前</label>
+<input id="characterName" type="text" maxlength="24" placeholder="例：さくら">
+<div class="status" id="homeStatus" aria-live="polite"></div>
+</div>
+</section>
 
-      <h2>✨ アクセサリー</h2>
-      <div id="accessories" class="grid"></div>
-    </section>
+<section id="dressView" class="hidden">
 
-    <section id="shop">
-      <h2>🛍️ お洋服ショップ</h2>
-      <div id="shopGrid" class="grid"></div>
-    </section>
+<div class="panel">
+<h2>🌷 ① キャラクター画像を登録</h2>
+<p class="small">
+全身が写ったキャラクター画像を登録してください。
+PNG・JPG・WEBPに対応しています。
+</p>
+<div class="uploadbox">
+<label for="baseFile"><b>キャラクター画像を選ぶ</b></label>
+<input id="baseFile" type="file" accept="image/png,image/jpeg,image/webp">
+<button class="pink" id="removeBase">キャラクター画像を外す</button>
+</div>
+</div>
 
-    <section id="friends">
-      <h2>💌 フレンド</h2>
-      <input id="myCode" readonly>
-      <button id="copyCode">コードをコピー</button>
+<div class="panel">
+<h2>👗 ② 衣装を登録</h2>
+<p class="small">
+衣装画像はキャラクターの上に重ねて表示します。
+背景が透明なPNGがおすすめです。
+キャラクター画像と同じ大きさ・同じ位置に合わせると、
+きれいに重なります。
+</p>
+<div class="uploadbox">
+<label for="outfitName"><b>衣装の名前</b></label>
+<input id="outfitName" type="text" maxlength="30" placeholder="例：ピンクのワンピース">
+<label for="outfitFile"><b>衣装画像を選ぶ</b></label>
+<input id="outfitFile" type="file" accept="image/png,image/jpeg,image/webp">
+<button class="primary" id="addOutfit">＋ 衣装を登録</button>
+</div>
+<h3>登録した衣装</h3>
+<div id="outfitList" class="grid"></div>
+</div>
 
-      <input id="friendCode"
-        placeholder="友達のコード">
+<div class="panel">
+<h2>✨ ③ アクセサリーを登録</h2>
+<p class="small">
+背景が透明なPNG画像がおすすめです。
+キャラクターと同じ位置関係で作った画像を重ねて使えます。
+</p>
+<div class="uploadbox">
+<label for="accName"><b>アクセサリーの名前</b></label>
+<input id="accName" type="text" maxlength="30" placeholder="例：星のヘアピン">
+<label for="accFile"><b>アクセサリー画像を選ぶ</b></label>
+<input id="accFile" type="file" accept="image/png,image/jpeg,image/webp">
+<button class="primary" id="addAcc">＋ アクセサリーを登録</button>
+</div>
+<h3>登録したアクセサリー</h3>
+<div id="accList" class="grid"></div>
+</div>
+</section>
 
-      <button id="addFriend">フレンド追加</button>
-      <div id="friendList"></div>
-    </section>
-  </main>
+<section id="shareView" class="hidden">
+
+<div class="panel">
+<h2>💾 この端末に保存</h2>
+<p>
+登録した画像や着せ替え状態は、このブラウザ内に自動保存されます。
+同じ端末・同じブラウザで開くと続きから遊べます。
+</p>
+<div class="note">
+※ブラウザのデータ削除、別端末・別ブラウザへの変更では保存内容が引き継がれません。
+大切な作品は下の「共有ファイルを書き出す」でバックアップしてください。
+</div>
+<div class="status" id="saveStatus" aria-live="polite">保存準備中…</div>
+</div>
+
+<div class="panel">
+<h2>📤 作品を共有する</h2>
+<p>
+キャラクター・衣装・アクセサリーをまとめたファイルを作ります。
+そのファイルを友達に渡してください。
+</p>
+<button class="primary" id="exportBtn">作品を共有ファイルにする</button>
+<p class="small">
+画像もまとめて1つのJSONファイルに入ります。
+画像の数や大きさによってファイルサイズが大きくなります。
+</p>
+</div>
+
+<div class="panel">
+<h2>📥 友達の作品を読み込む</h2>
+<p>
+友達から受け取ったMY STEP共有ファイル（.json）を選択してください。
+読み込むと、現在の作品は置き換わります。
+</p>
+<input id="importFile" type="file" accept=".json,application/json">
+<button class="pink" id="importBtn">友達の作品を読み込む</button>
+<p class="small">
+読み込む前に、今の作品を共有ファイルとして保存しておくことをおすすめします。
+</p>
+<div class="status" id="shareStatus" aria-live="polite"></div>
+</div>
+</section>
+
+<footer>MY STEP! ♡ — 自分だけのキャラクターを作ろう</footer>
 </div>
 
 <script>
-// 衣装データ
-// ※実際のコードには18種類の衣装画像データが入っています。
-const outfits = [
-  /* outfit1〜outfit18 */
-  /* 各衣装にid・name・emoji・srcを設定 */
-];
+"use strict";
 
-// アクセサリー
-const accessories = [
-  {id:"ribbon", name:"大きなリボン", emoji:"🎀"},
-  {id:"angel", name:"天使の羽", emoji:"🪽"},
-  {id:"crown", name:"ハートティアラ", emoji:"👑"},
-  {id:"butterfly", name:"蝶々ピン", emoji:"🦋"},
-  {id:"bear", name:"くま耳", emoji:"🐻"},
-  {id:"star", name:"星のきらめき", emoji:"🌟"},
-  {id:"heart", name:"ハート", emoji:"💗"},
-  {id:"flower", name:"お花", emoji:"🌷"}
-];
+const DB_NAME = "mystep_dressup_db";
+const DB_VERSION = 1;
+const STORE = "app";
 
-const KEY = "mystep_dressup_true_v5";
-
-const base = {
-  steps: 0,
-  points: 0,
+const emptyState = () => ({
+  version: 1,
   name: "マイキャラ",
-  ownedOutfits: ["outfit1"],
-  outfit: "outfit1",
-  ownedAcc: [
-    "ribbon", "angel", "crown",
-    "butterfly", "bear", "star",
-    "heart", "flower"
-  ],
-  acc: "",
-  friends: []
-};
+  baseImage: "",
+  outfits: [],
+  accessories: [],
+  selectedOutfit: "",
+  selectedAccessory: ""
+});
 
-let state = {
-  ...base,
-  ...JSON.parse(localStorage.getItem(KEY) || "{}")
-};
+let state = emptyState();
+let db;
 
-function save() {
-  localStorage.setItem(
-    KEY,
-    JSON.stringify(state)
+function openDB(){
+  return new Promise((resolve,reject)=>{
+    if(!("indexedDB" in window)){
+      reject(new Error("このブラウザではローカル保存が利用できません。"));
+      return;
+    }
+    const req=indexedDB.open(DB_NAME,DB_VERSION);
+    req.onupgradeneeded=()=>{
+      const d=req.result;
+      if(!d.objectStoreNames.contains(STORE)){
+        d.createObjectStore(STORE);
+      }
+    };
+    req.onsuccess=()=>resolve(req.result);
+    req.onerror=()=>reject(req.error||new Error("保存領域を開けませんでした。"));
+  });
+}
+
+function dbGet(){
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction(STORE,"readonly");
+    const req=tx.objectStore(STORE).get("state");
+    req.onsuccess=()=>resolve(req.result||null);
+    req.onerror=()=>reject(req.error);
+  });
+}
+
+function dbSet(value){
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction(STORE,"readwrite");
+    tx.objectStore(STORE).put(value,"state");
+    tx.oncomplete=()=>resolve();
+    tx.onerror=()=>reject(tx.error);
+    tx.onabort=()=>reject(tx.error);
+  });
+}
+
+function makeId(){
+  return "item_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,8);
+}
+
+function setStatus(id,msg){
+  document.getElementById(id).textContent=msg;
+}
+
+let saveTimer;
+
+function save(){
+  clearTimeout(saveTimer);
+  setStatus("saveStatus","保存中…");
+  saveTimer=setTimeout(async()=>{
+    try{
+      await dbSet(state);
+      setStatus("saveStatus","✓ この端末に保存しました");
+    }catch(e){
+      setStatus("saveStatus","保存できませんでした。共有ファイルに書き出してください。");
+    }
+  },250);
+}
+
+function fileToDataURL(file){
+  return new Promise((resolve,reject)=>{
+    if(!file){
+      reject(new Error("画像ファイルを選んでください。"));
+      return;
+    }
+    if(!/^image\/(png|jpeg|webp)$/.test(file.type)){
+      reject(new Error("PNG・JPG・WEBP画像を選んでください。"));
+      return;
+    }
+    if(file.size>8*1024*1024){
+      reject(new Error("画像は1枚8MB以下にしてください。"));
+      return;
+    }
+    const reader=new FileReader();
+    reader.onload=()=>resolve(String(reader.result));
+    reader.onerror=()=>reject(new Error("画像を読み込めませんでした。"));
+    reader.readAsDataURL(file);
+  });
+}
+
+function showView(view){
+  ["home","dress","share"].forEach(v=>{
+    document.getElementById(v+"View").classList.toggle("hidden",v!==view);
+  });
+  document.querySelectorAll("nav button").forEach(b=>{
+    b.classList.toggle("active",b.dataset.view===view);
+  });
+  render();
+}
+
+document.querySelectorAll("nav button").forEach(b=>{
+  b.addEventListener("click",()=>showView(b.dataset.view));
+});
+
+function render(){
+  const base=document.getElementById("baseImage");
+  const outfit=document.getElementById("outfitImage");
+  const acc=document.getElementById("accessoryImage");
+  const placeholder=document.getElementById("placeholder");
+
+  const selectedOutfit=state.outfits.find(
+    x=>x.id===state.selectedOutfit
   );
-}
-
-// キャラクターの表示
-function render() {
-  const outfit = outfits.find(
-    x => x.id === state.outfit
-  ) || outfits[0];
-
-  const accessory = accessories.find(
-    x => x.id === state.acc
+  const selectedAcc=state.accessories.find(
+    x=>x.id===state.selectedAccessory
   );
 
-  document.getElementById("doll").src =
-    outfit.src;
+  base.src=state.baseImage||"";
+  base.classList.toggle("hidden",!state.baseImage);
 
-  document.getElementById("accOnDoll").textContent =
-    accessory ? accessory.emoji : "";
+  outfit.src=selectedOutfit?selectedOutfit.src:"";
+  outfit.classList.toggle("hidden",!selectedOutfit);
 
-  document.getElementById("dollName").textContent =
-    state.name + " ♡";
+  acc.src=selectedAcc?selectedAcc.src:"";
+  acc.classList.toggle("hidden",!selectedAcc);
 
-  renderOutfits();
-  renderAccessories();
-  renderShop();
-  renderFriends();
+  placeholder.classList.toggle("hidden",!!state.baseImage);
+
+  document.getElementById("dollName").textContent=
+    (state.name||"マイキャラ")+" ♡";
+
+  const nameInput=document.getElementById("characterName");
+  if(document.activeElement!==nameInput){
+    nameInput.value=state.name||"マイキャラ";
+  }
+
+  renderItems("outfitList",state.outfits,"outfit");
+  renderItems("accList",state.accessories,"acc");
 }
 
-// 衣装を着せ替える
-function renderOutfits() {
-  const root = document.getElementById("wardrobe");
-  root.innerHTML = "";
+function renderItems(rootId,items,type){
+  const root=document.getElementById(rootId);
+  root.replaceChildren();
 
-  outfits
-    .filter(x => state.ownedOutfits.includes(x.id))
-    .forEach(x => {
-      const button = document.createElement("button");
-      button.textContent = x.name;
+  if(!items.length){
+    const p=document.createElement("p");
+    p.className="small";
+    p.textContent="まだ登録されていません。上から画像を追加してください。";
+    root.append(p);
+    return;
+  }
 
-      button.onclick = () => {
-        state.outfit = x.id;
-        save();
-        render();
-      };
+  items.forEach(item=>{
+    const card=document.createElement("div");
+    card.className="item";
 
-      root.appendChild(button);
-    });
-}
+    const selected=(type==="outfit"
+      ?state.selectedOutfit
+      :state.selectedAccessory)===item.id;
 
-// アクセサリーを変更する
-function renderAccessories() {
-  const root = document.getElementById("accessories");
-  root.innerHTML = "";
+    if(selected)card.classList.add("selected");
 
-  accessories.forEach(x => {
-    const button = document.createElement("button");
-    button.textContent = x.emoji + x.name;
+    const thumb=document.createElement("div");
+    thumb.className="thumb";
 
-    button.onclick = () => {
-      state.acc = x.id;
+    const img=document.createElement("img");
+    img.src=item.src;
+    img.alt=item.name;
+    thumb.append(img);
+
+    const name=document.createElement("div");
+    name.className="itemname";
+    name.textContent=item.name;
+
+    const use=document.createElement("button");
+    use.className=selected?"pink":"primary";
+    use.textContent=selected?"着用中":"これを使う";
+
+    use.addEventListener("click",()=>{
+      if(type==="outfit"){
+        state.selectedOutfit=selected?"":item.id;
+      }else{
+        state.selectedAccessory=selected?"":item.id;
+      }
       save();
       render();
+    });
+
+    const del=document.createElement("button");
+    del.className="delete";
+    del.textContent="削除";
+
+    del.addEventListener("click",()=>{
+      if(!confirm("「"+item.name+"」を削除しますか？"))return;
+
+      if(type==="outfit"){
+        state.outfits=state.outfits.filter(x=>x.id!==item.id);
+        if(state.selectedOutfit===item.id)state.selectedOutfit="";
+      }else{
+        state.accessories=state.accessories.filter(x=>x.id!==item.id);
+        if(state.selectedAccessory===item.id)state.selectedAccessory="";
+      }
+
+      save();
+      render();
+    });
+
+    card.append(thumb,name,use,del);
+    root.append(card);
+  });
+}
+
+document.getElementById("characterName").addEventListener("input",e=>{
+  state.name=e.target.value.slice(0,24)||"マイキャラ";
+  document.getElementById("dollName").textContent=state.name+" ♡";
+  save();
+});
+
+document.getElementById("baseFile").addEventListener("change",async e=>{
+  try{
+    const file=e.target.files[0];
+    if(!file)return;
+    state.baseImage=await fileToDataURL(file);
+    save();
+    render();
+    setStatus("homeStatus","キャラクター画像を登録しました！");
+  }catch(err){
+    alert(err.message);
+  }finally{
+    e.target.value="";
+  }
+});
+
+document.getElementById("removeBase").addEventListener("click",()=>{
+  state.baseImage="";
+  save();
+  render();
+  setStatus("homeStatus","キャラクター画像を外しました。");
+});
+
+async function addAsset(type){
+  const nameId=type==="outfit"?"outfitName":"accName";
+  const fileId=type==="outfit"?"outfitFile":"accFile";
+
+  const nameInput=document.getElementById(nameId);
+  const fileInput=document.getElementById(fileId);
+
+  try{
+    const file=fileInput.files[0];
+    if(!file)throw new Error("画像ファイルを選んでください。");
+
+    const name=nameInput.value.trim()||
+      (type==="outfit"?"新しい衣装":"新しいアクセサリー");
+
+    const src=await fileToDataURL(file);
+    const item={id:makeId(),name,src};
+
+    if(type==="outfit"){
+      state.outfits.push(item);
+      state.selectedOutfit=item.id;
+    }else{
+      state.accessories.push(item);
+      state.selectedAccessory=item.id;
+    }
+
+    save();
+    render();
+    nameInput.value="";
+    fileInput.value="";
+    setStatus("homeStatus",name+"を登録しました！");
+  }catch(err){
+    alert(err.message);
+  }
+}
+
+document.getElementById("addOutfit").addEventListener(
+  "click",()=>addAsset("outfit")
+);
+
+document.getElementById("addAcc").addEventListener(
+  "click",()=>addAsset("acc")
+);
+
+document.getElementById("exportBtn").addEventListener("click",()=>{
+  try{
+    const payload={
+      app:"MY_STEP_DRESS_UP",
+      version:1,
+      exportedAt:new Date().toISOString(),
+      data:state
     };
 
-    root.appendChild(button);
-  });
-}
+    const blob=new Blob(
+      [JSON.stringify(payload)],
+      {type:"application/json"}
+    );
 
-// フレンド一覧
-function renderFriends() {
-  const root = document.getElementById("friendList");
-  root.innerHTML = "";
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement("a");
 
-  state.friends.forEach(friend => {
-    const div = document.createElement("div");
-    div.textContent = friend.name;
-    root.appendChild(div);
-  });
-}
+    a.href=url;
+    a.download="MY_STEP_"+
+      (state.name||"作品").replace(/[\\/:*?"<>|]/g,"_")+
+      ".json";
 
-render();
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+
+    setTimeout(()=>URL.revokeObjectURL(url),1500);
+
+    setStatus(
+      "shareStatus",
+      "共有ファイルを書き出しました。友達にこのJSONファイルを渡してください。"
+    );
+  }catch(e){
+    setStatus("shareStatus","書き出しに失敗しました。");
+  }
+});
+
+document.getElementById("importBtn").addEventListener("click",async()=>{
+  const file=document.getElementById("importFile").files[0];
+
+  if(!file){
+    setStatus("shareStatus","先に友達から受け取ったJSONファイルを選んでください。");
+    return;
+  }
+
+  if(!confirm("現在の作品を、選択した友達の作品で置き換えます。続けますか？"))return;
+
+  try{
+    if(file.size>80*1024*1024){
+      throw new Error("ファイルが大きすぎます（上限80MB）。");
+    }
+
+    const parsed=JSON.parse(await file.text());
+
+    if(
+      parsed.app!=="MY_STEP_DRESS_UP"||
+      !parsed.data||
+      parsed.version!==1
+    ){
+      throw new Error("MY STEPの共有ファイルではないようです。");
+    }
+
+    const d=parsed.data;
+
+    if(
+      typeof d.name!=="string"||
+      typeof d.baseImage!=="string"||
+      !Array.isArray(d.outfits)||
+      !Array.isArray(d.accessories)
+    ){
+      throw new Error("ファイルの内容が正しくありません。");
+    }
+
+    const validImage=s=>
+      typeof s==="string"&&
+      /^data:image\/(png|jpeg|webp);base64,/.test(s);
+
+    if(d.baseImage&&!validImage(d.baseImage)){
+      throw new Error("キャラクター画像データが正しくありません。");
+    }
+
+    for(const item of [...d.outfits,...d.accessories]){
+      if(
+        !item||
+        typeof item.id!=="string"||
+        typeof item.name!=="string"||
+        !validImage(item.src)
+      ){
+        throw new Error("衣装またはアクセサリーの画像データが正しくありません。");
+      }
+    }
+
+    state={
+      version:1,
+      name:d.name.slice(0,24)||"マイキャラ",
+      baseImage:d.baseImage,
+      outfits:d.outfits,
+      accessories:d.accessories,
+      selectedOutfit:d.selectedOutfit||"",
+      selectedAccessory:d.selectedAccessory||""
+    };
+
+    if(!state.outfits.some(x=>x.id===state.selectedOutfit)){
+      state.selectedOutfit="";
+    }
+
+    if(!state.accessories.some(x=>x.id===state.selectedAccessory)){
+      state.selectedAccessory="";
+    }
+
+    await dbSet(state);
+    render();
+
+    setStatus("shareStatus","✓ 友達の作品を読み込みました！");
+    document.getElementById("importFile").value="";
+
+  }catch(err){
+    setStatus("shareStatus","読み込みできませんでした："+err.message);
+  }
+});
+
+(async()=>{
+  try{
+    db=await openDB();
+    const saved=await dbGet();
+
+    if(saved&&saved.version===1){
+      state={...emptyState(),...saved};
+    }
+
+    render();
+    setStatus("saveStatus","✓ 自動保存が使えます");
+
+  }catch(err){
+    render();
+    setStatus(
+      "saveStatus",
+      "この環境では自動保存を利用できません。共有ファイルで保存してください。"
+    );
+    console.error(err);
+  }
+})();
 </script>
 </body>
 </html>
