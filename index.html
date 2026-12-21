@@ -1,305 +1,1010 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="ja">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport"
-    content="width=device-width,initial-scale=1">
-  <title>MY STEP! ♡ Dress Up</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MY STEP! ♡ Dress Up</title>
 
-  <style>
-    :root {
-      --ink: #735d7a;
-      --pink: #f2a8cd;
-      --lav: #cbb8f0;
-      --line: #f4e8f5;
-    }
+<style>
+*{box-sizing:border-box}
 
-    * {
-      box-sizing: border-box;
-    }
+body{
+ margin:0;
+ font-family:Arial,"Meiryo",sans-serif;
+ color:#765d83;
+ background:
+ radial-gradient(circle at 10% 15%,#fff 0 3px,transparent 4px),
+ linear-gradient(135deg,#fff0f8,#eee5ff,#e5f7ff);
+ background-size:90px 90px,cover;
+ min-height:100vh;
+}
 
-    body {
-      margin: 0;
-      background: linear-gradient(
-        140deg,
-        #fff5fa,
-        #f3edff,
-        #eafaff
-      );
-      font-family: "Yu Gothic", sans-serif;
-      color: var(--ink);
-    }
+button{font:inherit;cursor:pointer}
 
-    .app {
-      max-width: 1080px;
-      margin: auto;
-      padding: 18px;
-    }
+.app{
+ max-width:1200px;
+ margin:auto;
+ padding:15px;
+}
 
-    .stage {
-      height: 660px;
-      position: relative;
-      overflow: hidden;
-      border: 5px solid white;
-      border-radius: 28px;
-      background: linear-gradient(
-        145deg,
-        #f6c9e8,
-        #d7c9fa,
-        #c6eafa
-      );
-    }
+header{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ margin-bottom:15px;
+}
 
-    .doll-wrap {
-      position: absolute;
-      bottom: 38px;
-      left: 50%;
-      transform: translateX(-50%);
-      height: 83%;
-      width: 83%;
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-    }
+.logo{
+ font-size:23px;
+ font-weight:bold;
+ color:#a17bb5;
+}
 
-    .doll {
-      height: 100%;
-      max-width: 100%;
-      object-fit: contain;
-    }
+.logo small{
+ display:block;
+ font-size:10px;
+ letter-spacing:2px;
+}
 
-    /* アクセサリーを頭の中央に配置 */
-    .accessory {
-      position: absolute;
-      top: 1%;
-      left: 50%;
-      transform: translateX(-50%);
-      font-size: 42px;
-    }
+.nav{
+ display:grid;
+ grid-template-columns:repeat(4,1fr);
+ gap:8px;
+ background:#ffffffcc;
+ padding:8px;
+ border-radius:20px;
+ margin-bottom:15px;
+}
 
-    .grid {
-      display: grid;
-      grid-template-columns:
-        repeat(3, minmax(0, 1fr));
-      gap: 8px;
-    }
+.nav button{
+ border:0;
+ background:transparent;
+ color:#a18eaa;
+ padding:12px 5px;
+ border-radius:15px;
+ font-weight:bold;
+}
 
-    .item {
-      border: 2px solid var(--line);
-      border-radius: 15px;
-      padding: 7px;
-      background: white;
-      text-align: center;
-    }
+.nav button.active{
+ background:#f0e4fb;
+ color:#936fa9;
+}
 
-    .item.selected {
-      border-color: #dfa4d6;
-      background: #fff6fc;
-    }
+.view{display:none}
+.view.active{display:block}
 
-    .btn {
-      background: #9dcae7;
-      color: white;
-      border-radius: 11px;
-      padding: 10px;
-      font-weight: bold;
-    }
+.main{
+ display:grid;
+ grid-template-columns:1.1fr .9fr;
+ gap:15px;
+}
 
-    nav {
-      display: flex;
-      gap: 6px;
-      margin-bottom: 13px;
-    }
+.avatar-wrap{
+ background:linear-gradient(145deg,#f6d8ee,#ddd2fb,#c9eefa);
+ border:5px solid white;
+ border-radius:30px;
+ padding:10px;
+}
 
-    nav button {
-      flex: 1;
-      border-radius: 12px;
-      padding: 9px;
-      background: #f1e5fb;
-      color: #8f61a5;
-    }
-  </style>
+.stage{
+ height:570px;
+ position:relative;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ overflow:hidden;
+ border:1px solid #ffffffaa;
+ border-radius:22px;
+}
+
+.stage-title{
+ position:absolute;
+ top:15px;
+ left:15px;
+ color:white;
+ font-weight:bold;
+ z-index:5;
+ text-shadow:0 1px 5px #9578a7;
+}
+
+.stage-title small{
+ display:block;
+ font-size:10px;
+ margin-top:5px;
+}
+
+.doll{
+ height:88%;
+ max-width:88%;
+ object-fit:contain;
+ position:relative;
+ z-index:1;
+ pointer-events:none;
+ user-select:none;
+}
+
+.emoji-layer{
+ position:absolute;
+ inset:0;
+ z-index:3;
+ pointer-events:none;
+}
+
+.emoji-item{
+ position:absolute;
+ transform:translate(-50%,-50%);
+ line-height:1;
+ touch-action:none;
+ cursor:grab;
+ user-select:none;
+ pointer-events:auto;
+}
+
+.emoji-item.selected{
+ outline:2px dashed white;
+ border-radius:10px;
+ background:#ffffff55;
+ padding:3px;
+}
+
+.name-tag{
+ position:absolute;
+ bottom:12px;
+ left:50%;
+ transform:translateX(-50%);
+ background:white;
+ border-radius:30px;
+ padding:9px 22px;
+ font-weight:bold;
+ z-index:5;
+ white-space:nowrap;
+}
+
+.side{
+ display:grid;
+ gap:12px;
+ align-content:start;
+}
+
+.card{
+ background:#ffffffdf;
+ border:1px solid white;
+ border-radius:22px;
+ padding:16px;
+}
+
+.title{
+ color:#9475a5;
+ font-weight:bold;
+ margin:0 0 12px;
+}
+
+.muted{
+ font-size:12px;
+ color:#aa9bb3;
+ line-height:1.7;
+}
+
+.outfits{
+ display:grid;
+ grid-template-columns:repeat(3,1fr);
+ gap:9px;
+}
+
+.outfit{
+ border:1px solid #f0e6f2;
+ background:white;
+ border-radius:15px;
+ padding:6px;
+ color:#765d83;
+}
+
+.outfit img{
+ width:100%;
+ height:125px;
+ object-fit:contain;
+ background:#faf6fc;
+ border-radius:10px;
+}
+
+.outfit span{
+ display:block;
+ font-size:11px;
+ font-weight:bold;
+ padding:6px 0;
+}
+
+.outfit.active{
+ border:2px solid #d4b5e9;
+ background:#fbf4ff;
+}
+
+.emoji-grid{
+ display:grid;
+ grid-template-columns:repeat(6,1fr);
+ gap:7px;
+}
+
+.emoji-btn{
+ border:1px solid #f0e5f3;
+ background:white;
+ border-radius:13px;
+ height:49px;
+ font-size:25px;
+}
+
+.emoji-btn:active{
+ transform:scale(.94);
+}
+
+.tools{
+ display:flex;
+ gap:7px;
+ flex-wrap:wrap;
+}
+
+.soft{
+ border:0;
+ border-radius:12px;
+ background:#f2e8f8;
+ color:#9576a5;
+ padding:10px 13px;
+ font-weight:bold;
+ font-size:12px;
+}
+
+.danger{
+ background:#fff0f3;
+ color:#bd8297;
+}
+
+.selected-info{
+ background:#faf6fc;
+ border-radius:13px;
+ padding:10px;
+ margin-top:10px;
+ font-size:12px;
+}
+
+.range{
+ width:100%;
+ accent-color:#b995d0;
+}
+
+.share-btn{
+ border:0;
+ background:#a98abc;
+ color:white;
+ border-radius:13px;
+ padding:12px 16px;
+ font-weight:bold;
+}
+
+.stats{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:10px;
+ margin-top:10px;
+}
+
+.stat{
+ background:white;
+ border-radius:18px;
+ padding:13px;
+}
+
+.stat strong{
+ display:block;
+ font-size:25px;
+ color:#80b7c7;
+}
+
+.stat:nth-child(2) strong{
+ color:#d0b36d;
+}
+
+input[type=number]{
+ width:100%;
+ border:1px solid #eadfed;
+ border-radius:12px;
+ padding:11px;
+ color:#765d83;
+}
+
+.row{
+ display:flex;
+ gap:7px;
+}
+
+.row button{
+ border:0;
+ border-radius:12px;
+ background:#9bcde0;
+ color:white;
+ padding:10px 14px;
+ font-weight:bold;
+}
+
+footer{
+ text-align:center;
+ color:#b5a6bd;
+ font-size:11px;
+ padding:20px;
+}
+
+@media(max-width:760px){
+ .main{grid-template-columns:1fr}
+ .stage{height:490px}
+ .outfit img{height:100px}
+}
+
+@media(max-width:420px){
+ .stage{height:430px}
+ .emoji-grid{grid-template-columns:repeat(5,1fr)}
+ .outfit img{height:85px}
+}
+</style>
 </head>
 
 <body>
 <div class="app">
 
-  <header>
-    <h1>MY STEP! ♡</h1>
-    <p>DRESS UP YOUR EVERYDAY</p>
-  </header>
+<header>
+ <div class="logo">
+  MY STEP! ♡
+  <small>MY LITTLE DRESS UP LIFE</small>
+ </div>
+ <button class="soft" id="saveBtn">♡ 保存</button>
+</header>
 
-  <nav>
-    <button data-view="home">🏠 ホーム</button>
-    <button data-view="dress">🎀 着せ替え</button>
-    <button data-view="shop">🛍️ ショップ</button>
-    <button data-view="friends">💌 フレンド</button>
-  </nav>
+<nav class="nav">
+ <button class="active" data-view="home">🏠 ホーム</button>
+ <button data-view="dress">🎀 着せ替え</button>
+ <button data-view="accessories">✨ アクセサリー</button>
+ <button data-view="share">💌 共有</button>
+</nav>
 
-  <main>
-    <div class="stage">
-      <div class="doll-wrap">
-        <img id="doll" class="doll">
-        <span id="accOnDoll"
-          class="accessory"></span>
-      </div>
-      <div id="dollName">マイキャラ ♡</div>
-    </div>
+<!-- ホーム -->
+<section class="view active" id="home">
 
-    <section id="dress">
-      <h2>🎀 お洋服を着せ替え</h2>
-      <div id="wardrobe" class="grid"></div>
+<div class="main">
 
-      <h2>✨ アクセサリー</h2>
-      <div id="accessories" class="grid"></div>
-    </section>
+<div>
+ <div class="avatar-wrap">
+  <div class="stage" id="stageHome">
+   <div class="stage-title">
+    MY LITTLE AVATAR
+    <small>♡ わたしだけのコーデ ♡</small>
+   </div>
 
-    <section id="shop">
-      <h2>🛍️ お洋服ショップ</h2>
-      <div id="shopGrid" class="grid"></div>
-    </section>
+   <img class="doll" id="dollHome">
+   <div class="emoji-layer" id="layerHome"></div>
 
-    <section id="friends">
-      <h2>💌 フレンド</h2>
-      <input id="myCode" readonly>
-      <button id="copyCode">コードをコピー</button>
+   <div class="name-tag">マイキャラ ♡</div>
+  </div>
+ </div>
 
-      <input id="friendCode"
-        placeholder="友達のコード">
+ <div class="stats">
+  <div class="stat">
+   <span class="muted">👟 今日の歩数</span>
+   <strong id="steps">0</strong>
+   <span class="muted">歩</span>
+  </div>
 
-      <button id="addFriend">フレンド追加</button>
-      <div id="friendList"></div>
-    </section>
-  </main>
+  <div class="stat">
+   <span class="muted">⭐ ポイント</span>
+   <strong id="points">0</strong>
+   <span class="muted">P</span>
+  </div>
+ </div>
+</div>
+
+<aside class="side">
+
+ <div class="card">
+  <h3 class="title">🌷 今日の目標</h3>
+  <div class="muted" id="goal">
+   あと5,000歩で目標達成！
+  </div>
+  <div style="height:10px;background:#f1eaf2;border-radius:99px;margin-top:10px">
+   <div id="bar" style="height:100%;width:0;background:#d7b8ed;border-radius:99px"></div>
+  </div>
+ </div>
+
+ <div class="card">
+  <h3 class="title">👟 歩数を記録</h3>
+  <div class="row">
+   <input type="number" id="stepInput" min="0" placeholder="歩数">
+   <button id="addSteps">追加</button>
+  </div>
+
+  <div class="tools" style="margin-top:10px">
+   <button class="soft" data-add="10">+10</button>
+   <button class="soft" data-add="50">+50</button>
+   <button class="soft" data-add="100">+100</button>
+   <button class="soft" data-add="500">+500</button>
+  </div>
+ </div>
+
+ <div class="card">
+  <h3 class="title">💗 今日のメッセージ</h3>
+  <div class="muted">
+   小さな一歩も、ちゃんと前進。
+   今日のあなたもえらい！
+  </div>
+ </div>
+
+</aside>
+</div>
+</section>
+
+<!-- 着せ替え -->
+<section class="view" id="dress">
+ <div class="card">
+  <h2 class="title">👗 今日のコーデを選ぼう</h2>
+  <p class="muted">
+   好きな服をタップするとキャラクターの服が切り替わるよ。
+  </p>
+  <div class="outfits" id="outfitGrid"></div>
+ </div>
+</section>
+
+<!-- アクセサリー -->
+<section class="view" id="accessories">
+
+<div class="main">
+
+<div class="avatar-wrap">
+ <div class="stage" id="stageAccessory">
+  <div class="stage-title">
+   ACCESSORY ROOM
+   <small>♡ 絵文字を自由に飾ろう ♡</small>
+  </div>
+
+  <img class="doll" id="dollAccessory">
+  <div class="emoji-layer" id="layerAccessory"></div>
+  <div class="name-tag">マイキャラ ♡</div>
+ </div>
+</div>
+
+<div class="side">
+
+ <div class="card">
+  <h3 class="title">🎀 アクセサリーを追加</h3>
+  <p class="muted">
+   好きな絵文字をタップしてね。
+   追加したアクセサリーは指でつかんで自由に動かせるよ！
+  </p>
+  <div class="emoji-grid" id="emojiGrid"></div>
+ </div>
+
+ <div class="card">
+  <h3 class="title">選択中のアクセサリー</h3>
+
+  <div class="selected-info" id="selectedInfo">
+   絵文字をタップして選択してね。
+  </div>
+
+  <div class="muted" style="margin:12px 0 5px">
+   大きさ
+  </div>
+
+  <input class="range" id="sizeRange"
+   type="range" min="20" max="100" value="42">
+
+  <div class="tools" style="margin-top:12px">
+   <button class="soft" id="frontBtn">前面へ</button>
+   <button class="soft" id="removeEmoji">削除</button>
+   <button class="soft danger" id="clearEmoji">全部外す</button>
+  </div>
+ </div>
+
+</div>
+</div>
+</section>
+
+<!-- 共有 -->
+<section class="view" id="share">
+ <div class="card">
+  <h2 class="title">💌 作品を共有しよう</h2>
+
+  <p class="muted">
+   今の服・アクセサリー・位置・大きさをまとめて保存できます。
+   友だちにファイルを送ると同じコーデを再現できます。
+  </p>
+
+  <button class="share-btn" id="exportBtn">
+   作品を書き出す
+  </button>
+
+  <div style="height:18px"></div>
+
+  <label class="share-btn">
+   友だちの作品を読み込む
+   <input type="file" id="importFile"
+    accept=".json,application/json" hidden>
+  </label>
+
+  <p class="muted">
+   読み込むと現在のコーデは置き換わります。
+   必要なら先に書き出してね。
+  </p>
+
+  <div class="muted" id="status">
+   この端末に自動保存します。
+  </div>
+ </div>
+</section>
+
+<footer>MY STEP! ♡ 一歩ずつ、かわいい毎日へ</footer>
+
 </div>
 
 <script>
-// 衣装データ
-// ※実際のコードには18種類の衣装画像データが入っています。
-const outfits = [
-  /* outfit1〜outfit18 */
-  /* 各衣装にid・name・emoji・srcを設定 */
-];
+// ================================
+// キャラクター画像
+// HTMLと同じフォルダに画像を置く
+// ================================
 
-// アクセサリー
-const accessories = [
-  {id:"ribbon", name:"大きなリボン", emoji:"🎀"},
-  {id:"angel", name:"天使の羽", emoji:"🪽"},
-  {id:"crown", name:"ハートティアラ", emoji:"👑"},
-  {id:"butterfly", name:"蝶々ピン", emoji:"🦋"},
-  {id:"bear", name:"くま耳", emoji:"🐻"},
-  {id:"star", name:"星のきらめき", emoji:"🌟"},
-  {id:"heart", name:"ハート", emoji:"💗"},
-  {id:"flower", name:"お花", emoji:"🌷"}
-];
-
-const KEY = "mystep_dressup_true_v5";
-
-const base = {
-  steps: 0,
-  points: 0,
-  name: "マイキャラ",
-  ownedOutfits: ["outfit1"],
-  outfit: "outfit1",
-  ownedAcc: [
-    "ribbon", "angel", "crown",
-    "butterfly", "bear", "star",
-    "heart", "flower"
-  ],
-  acc: "",
-  friends: []
+const OUTFIT_IMAGES = {
+ white:"Image (53).webp",
+ mint:"Image (48).webp",
+ red:"Image (51).webp",
+ purple:"Image (49).webp",
+ black:"Image (50).webp",
+ bear:"Image (52).webp"
 };
 
-let state = {
-  ...base,
-  ...JSON.parse(localStorage.getItem(KEY) || "{}")
+const OUTFITS = [
+ ["white","🤍 ホワイト"],
+ ["mint","🍃 ミント"],
+ ["red","🍓 レッド"],
+ ["purple","💜 ラベンダー"],
+ ["black","🖤 ブラック"],
+ ["bear","🧸 くまパーカー"]
+];
+
+const EMOJIS = [
+ "🎀","👑","🦋","🌸","💗","⭐",
+ "🐰","🪽","💎","🌷","🍓","🧸",
+ "☁️","🌙","✨","🍒","🪄","🦢",
+ "🐱","💐","🩷","🪷","🍬","🫧",
+ "🧁","🐾","🎧","🌈","🪞","🕊️"
+];
+
+// ================================
+// データ
+// ================================
+
+const defaultState = {
+ outfit:"white",
+ items:[],
+ selected:null,
+ steps:0
 };
 
-function save() {
+let state = {...defaultState};
+
+const $ = id => document.getElementById(id);
+
+// ================================
+// 保存・読み込み
+// ================================
+
+function save(){
+ try{
   localStorage.setItem(
-    KEY,
-    JSON.stringify(state)
+   "MY_STEP_DRESS_UP",
+   JSON.stringify(state)
   );
+  $("status").textContent="保存しました ♡";
+ }catch(e){
+  $("status").textContent="保存できませんでした。";
+ }
 }
 
-// キャラクターの表示
-function render() {
-  const outfit = outfits.find(
-    x => x.id === state.outfit
-  ) || outfits[0];
-
-  const accessory = accessories.find(
-    x => x.id === state.acc
+function load(){
+ try{
+  const saved=JSON.parse(
+   localStorage.getItem("MY_STEP_DRESS_UP")
   );
-
-  document.getElementById("doll").src =
-    outfit.src;
-
-  document.getElementById("accOnDoll").textContent =
-    accessory ? accessory.emoji : "";
-
-  document.getElementById("dollName").textContent =
-    state.name + " ♡";
-
-  renderOutfits();
-  renderAccessories();
-  renderShop();
-  renderFriends();
+  if(saved){
+   state={...defaultState,...saved};
+  }
+ }catch(e){}
 }
 
-// 衣装を着せ替える
-function renderOutfits() {
-  const root = document.getElementById("wardrobe");
-  root.innerHTML = "";
+// ================================
+// 画面表示
+// ================================
 
-  outfits
-    .filter(x => state.ownedOutfits.includes(x.id))
-    .forEach(x => {
-      const button = document.createElement("button");
-      button.textContent = x.name;
-
-      button.onclick = () => {
-        state.outfit = x.id;
-        save();
-        render();
-      };
-
-      root.appendChild(button);
-    });
-}
-
-// アクセサリーを変更する
-function renderAccessories() {
-  const root = document.getElementById("accessories");
-  root.innerHTML = "";
-
-  accessories.forEach(x => {
-    const button = document.createElement("button");
-    button.textContent = x.emoji + x.name;
-
-    button.onclick = () => {
-      state.acc = x.id;
-      save();
-      render();
-    };
-
-    root.appendChild(button);
+document.querySelectorAll(".nav button").forEach(btn=>{
+ btn.addEventListener("click",()=>{
+  document.querySelectorAll(".view").forEach(v=>{
+   v.classList.remove("active");
   });
-}
 
-// フレンド一覧
-function renderFriends() {
-  const root = document.getElementById("friendList");
-  root.innerHTML = "";
-
-  state.friends.forEach(friend => {
-    const div = document.createElement("div");
-    div.textContent = friend.name;
-    root.appendChild(div);
+  document.querySelectorAll(".nav button").forEach(b=>{
+   b.classList.remove("active");
   });
+
+  $(btn.dataset.view).classList.add("active");
+  btn.classList.add("active");
+ });
+});
+
+// ================================
+// 衣装
+// ================================
+
+function setOutfit(){
+ const src=OUTFIT_IMAGES[state.outfit]||OUTFIT_IMAGES.white;
+ $("dollHome").src=src;
+ $("dollAccessory").src=src;
 }
 
+function renderOutfits(){
+ $("outfitGrid").innerHTML="";
+
+ OUTFITS.forEach(([id,label])=>{
+  const button=document.createElement("button");
+  button.className="outfit";
+  if(state.outfit===id)button.classList.add("active");
+
+  const img=document.createElement("img");
+  img.src=OUTFIT_IMAGES[id];
+
+  const span=document.createElement("span");
+  span.textContent=label;
+
+  button.append(img,span);
+
+  button.addEventListener("click",()=>{
+   state.outfit=id;
+   render();
+   save();
+  });
+
+  $("outfitGrid").appendChild(button);
+ });
+}
+
+// ================================
+// 絵文字一覧
+// ================================
+
+function renderEmojiGrid(){
+ $("emojiGrid").innerHTML="";
+
+ EMOJIS.forEach(emoji=>{
+  const btn=document.createElement("button");
+  btn.className="emoji-btn";
+  btn.textContent=emoji;
+
+  btn.addEventListener("click",()=>{
+   const item={
+    id:Date.now().toString(36)+
+       Math.random().toString(36).slice(2),
+    emoji:emoji,
+    x:50,
+    y:35,
+    size:42
+   };
+
+   state.items.push(item);
+   state.selected=item.id;
+
+   render();
+   save();
+  });
+
+  $("emojiGrid").appendChild(btn);
+ });
+}
+
+// ================================
+// アクセサリー表示
+// ================================
+
+function renderLayer(layerId){
+ const layer=$(layerId);
+ layer.innerHTML="";
+
+ state.items.forEach(item=>{
+  const el=document.createElement("div");
+
+  el.className="emoji-item";
+  if(item.id===state.selected){
+   el.classList.add("selected");
+  }
+
+  el.textContent=item.emoji;
+  el.style.left=item.x+"%";
+  el.style.top=item.y+"%";
+  el.style.fontSize=item.size+"px";
+  el.dataset.id=item.id;
+
+  layer.appendChild(el);
+ });
+}
+
+// ================================
+// 全体更新
+// ================================
+
+function render(){
+ setOutfit();
+ renderOutfits();
+
+ renderLayer("layerHome");
+ renderLayer("layerAccessory");
+
+ $("steps").textContent=state.steps.toLocaleString();
+ $("points").textContent=state.steps.toLocaleString();
+
+ const percent=Math.min(100,state.steps/5000*100);
+ $("bar").style.width=percent+"%";
+
+ $("goal").textContent=
+  state.steps>=5000
+  ?"目標達成！おめでとう ♡"
+  :"あと"+(5000-state.steps).toLocaleString()+"歩で目標達成！";
+
+ const item=state.items.find(
+  i=>i.id===state.selected
+ );
+
+ $("selectedInfo").textContent=item
+  ?item.emoji+" を選択中（ドラッグして移動できます）"
+  :"絵文字をタップして選択してね。";
+
+ $("sizeRange").value=item?item.size:42;
+}
+
+// ================================
+// ドラッグ移動
+// ================================
+
+let drag=null;
+
+function pointerDown(e){
+ const el=e.target.closest(".emoji-item");
+ if(!el)return;
+
+ e.preventDefault();
+
+ const item=state.items.find(
+  i=>i.id===el.dataset.id
+ );
+
+ if(!item)return;
+
+ state.selected=item.id;
+
+ drag={
+  id:item.id,
+  layerId:e.currentTarget.id
+ };
+
+ renderLayer(e.currentTarget.id);
+ renderLayer(
+  e.currentTarget.id==="layerHome"
+  ?"layerAccessory":"layerHome"
+ );
+
+ const selected=e.currentTarget.querySelector(
+  '[data-id="'+item.id+'"]'
+ );
+
+ if(selected){
+  selected.setPointerCapture(e.pointerId);
+ }
+}
+
+function pointerMove(e){
+ if(!drag)return;
+
+ const layer=$(drag.layerId);
+ const rect=layer.getBoundingClientRect();
+
+ const item=state.items.find(
+  i=>i.id===drag.id
+ );
+
+ if(!item)return;
+
+ item.x=Math.max(
+  2,
+  Math.min(98,(e.clientX-rect.left)/rect.width*100)
+ );
+
+ item.y=Math.max(
+  2,
+  Math.min(98,(e.clientY-rect.top)/rect.height*100)
+ );
+
+ renderLayer(drag.layerId);
+}
+
+function pointerUp(){
+ if(!drag)return;
+
+ drag=null;
+ render();
+ save();
+}
+
+["layerHome","layerAccessory"].forEach(id=>{
+ const layer=$(id);
+
+ layer.addEventListener("pointerdown",pointerDown);
+ layer.addEventListener("pointermove",pointerMove);
+ layer.addEventListener("pointerup",pointerUp);
+ layer.addEventListener("pointercancel",pointerUp);
+});
+
+// ================================
+// アクセサリー操作
+// ================================
+
+$("sizeRange").addEventListener("input",e=>{
+ const item=state.items.find(
+  i=>i.id===state.selected
+ );
+
+ if(!item)return;
+
+ item.size=Number(e.target.value);
+
+ renderLayer("layerHome");
+ renderLayer("layerAccessory");
+
+ $("selectedInfo").textContent=
+  item.emoji+" を選択中";
+});
+
+$("sizeRange").addEventListener("change",save);
+
+$("removeEmoji").addEventListener("click",()=>{
+ state.items=state.items.filter(
+  i=>i.id!==state.selected
+ );
+
+ state.selected=null;
+ render();
+ save();
+});
+
+$("clearEmoji").addEventListener("click",()=>{
+ if(!confirm("アクセサリーを全部外しますか？"))return;
+
+ state.items=[];
+ state.selected=null;
+
+ render();
+ save();
+});
+
+$("frontBtn").addEventListener("click",()=>{
+ const item=state.items.find(
+  i=>i.id===state.selected
+ );
+
+ if(!item)return;
+
+ state.items=state.items.filter(i=>i!==item);
+ state.items.push(item);
+
+ render();
+ save();
+});
+
+// ================================
+// 歩数
+// ================================
+
+$("addSteps").addEventListener("click",()=>{
+ const value=Math.max(
+  0,
+  Number($("stepInput").value)||0
+ );
+
+ state.steps+=value;
+ $("stepInput").value="";
+
+ render();
+ save();
+});
+
+document.querySelectorAll("[data-add]").forEach(btn=>{
+ btn.addEventListener("click",()=>{
+  state.steps+=Number(btn.dataset.add);
+  render();
+  save();
+ });
+});
+
+// ================================
+// 作品を書き出す
+// ================================
+
+$("exportBtn").addEventListener("click",()=>{
+ const data={
+  app:"MY STEP DRESS UP",
+  version:1,
+  state:state
+ };
+
+ const blob=new Blob(
+  [JSON.stringify(data,null,2)],
+  {type:"application/json"}
+ );
+
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+
+ a.href=url;
+ a.download="MY_STEP_DRESSUP.json";
+ a.click();
+
+ URL.revokeObjectURL(url);
+
+ $("status").textContent=
+  "共有ファイルを書き出しました ♡";
+});
+
+// ================================
+// 友達の作品を読み込む
+// ================================
+
+$("importFile").addEventListener("change",async e=>{
+ const file=e.target.files[0];
+ if(!file)return;
+
+ try{
+  const data=JSON.parse(await file.text());
+
+  if(
+   data.app!=="MY STEP DRESS UP"||
+   !data.state||
+   !Array.isArray(data.state.items)
+  ){
+   throw new Error("Invalid file");
+  }
+
+  if(!confirm("現在のコーデを置き換えますか？")){
+   return;
+  }
+
+  state={
+   ...defaultState,
+   ...data.state
+  };
+
+  render();
+  save();
+
+  $("status").textContent=
+   "友だちの作品を読み込みました ♡";
+
+ }catch(error){
+  alert("MY STEPの共有ファイルを選んでください。");
+ }
+
+ e.target.value="";
+});
+
+// ================================
+// 起動
+// ================================
+
+load();
 render();
+renderEmojiGrid();
+
+$("saveBtn").addEventListener("click",save);
+
 </script>
 </body>
 </html>
